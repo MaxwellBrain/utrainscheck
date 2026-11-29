@@ -147,9 +147,20 @@ Réglages dans la section `discord` de `config.yaml` :
 
 ## Horaire
 
-GitHub Actions ne planifie qu'en UTC. 8h00 à Chicago vaut 14h00 UTC en hiver et
-13h00 UTC en été : le workflow se déclenche aux deux heures et une première
-étape ne laisse passer que l'exécution correspondant à 8h00 locales.
+Le workflow vise **8h00 à Chicago**, mais GitHub Actions ne planifie qu'en UTC
+et ne garantit pas l'heure : sur les runners partagés, un cron peut partir avec
+plusieurs heures de retard. Le bot ne se fie donc pas à l'heure.
+
+* Quatre créneaux sont déclarés (13h, 14h, 16h et 19h UTC) autour de 8h00 locales.
+* Le **premier créneau réellement exécuté** fait la veille.
+* Les suivants s'arrêtent en quelques secondes grâce à `general.min_interval_hours`
+  (12 h par défaut) : la date de la dernière veille est lue dans `sent.json`.
+* Un déclenchement manuel passe outre cette garde (`--force`, automatique sur
+  `workflow_dispatch`).
+
+Conséquence : **exactement une veille par jour**, à l'heure où GitHub accepte de
+la lancer. Si l'heure d'envoi doit être garantie, il faut un ordonnanceur
+externe qui appelle l'API `workflow_dispatch`, ou une machine à soi avec cron.
 
 > GitHub désactive les workflows planifiés après 60 jours sans activité sur le
 > dépôt ; il suffit de les réactiver depuis l'onglet **Actions**.

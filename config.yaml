@@ -10,6 +10,11 @@ general:
   lookback_hours: 24
   # Garde-fou : on ne remonte jamais plus loin, même après plusieurs échecs.
   max_lookback_hours: 72
+  # Écart minimal entre deux veilles (heures). GitHub Actions ne garantit pas
+  # l'heure d'un cron : plusieurs créneaux sont déclarés, le premier qui
+  # s'exécute fait la veille et les suivants s'arrêtent grâce à ce seuil.
+  # 0 désactive la garde. --force passe outre.
+  min_interval_hours: 12
   # Nombre de sujets publiés au maximum.
   max_topics: 10
   # Importance minimale (1 à 5) pour qu'un sujet soit publié.

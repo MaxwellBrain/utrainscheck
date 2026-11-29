@@ -83,6 +83,12 @@ def load_state(path: Path) -> dict[str, Any]:
         return {"last_run": None, "urls": {}}
 
 
+def _write_json(path: Path, payload: dict[str, Any]) -> None:
+    """Écrit le JSON en LF, pour que le fichier soit identique local et CI."""
+    with path.open("w", encoding="utf-8", newline="\n") as handle:
+        handle.write(json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
+
+
 def save_state(
     path: Path,
     state: dict[str, Any],
@@ -101,15 +107,70 @@ def save_state(
     removed = len(urls) - len(kept)
 
     payload = {"last_run": now.isoformat(), "urls": dict(sorted(kept.items()))}
-    path.write_text(
-        json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
+    _write_json(path, payload)
     log.info(
         "État enregistré : %d URL mémorisées (+%d, -%d purgées)",
         len(kept),
         len(new_urls),
         removed,
     )
+
+
+def _too_soon(
+    state: dict[str, Any], config: dict[str, Any], now: datetime
+) -> tuple[float, int] | None:
+    """Renvoie (heures écoulées, minimum requis) si la veille est trop récente.
+
+    Sert de garde-fou quand plusieurs créneaux cron visent la même journée :
+    le premier qui s'exécute fait la veille, les suivants s'arrêtent ici.
+    """
+    minimum = int(config["general"].get("min_interval_hours", 12))
+    last_run = state.get("last_run")
+    if minimum <= 0 or not last_run:
+        return None
+    try:
+        parsed = datetime.fromisoformat(str(last_run))
+    except ValueError:
+        return None
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    elapsed = (now - parsed).total_seconds() / 3600
+    return (elapsed, minimum) if 0 <= elapsed < minimum else None
+
+
+def merge_state(source: Path, target: Path) -> int:
+    """Fusionne deux sent.json (union des URL, date la plus récente).
+
+    Utilisé par le workflow quand la branche a bougé pendant la veille : on
+    repart de l'état distant et on y réinjecte les URL du run, plutôt que de
+    laisser un rebase échouer sur un conflit JSON.
+    """
+    incoming = load_state(source)
+    current = load_state(target)
+    urls = {**(current.get("urls") or {}), **(incoming.get("urls") or {})}
+
+    dates = []
+    for value in (current.get("last_run"), incoming.get("last_run")):
+        if not value:
+            continue
+        try:
+            parsed = datetime.fromisoformat(str(value))
+        except ValueError:
+            continue
+        dates.append(parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc))
+
+    payload = {
+        "last_run": max(dates).isoformat() if dates else None,
+        "urls": dict(sorted(urls.items())),
+    }
+    _write_json(target, payload)
+    log.info(
+        "État fusionné : %d URL (%d locales + %d distantes)",
+        len(urls),
+        len(incoming.get("urls") or {}),
+        len(current.get("urls") or {}),
+    )
+    return 0
 
 
 def compute_since(state: dict[str, Any], config: dict[str, Any], now: datetime) -> datetime:
@@ -145,6 +206,21 @@ def run(args: argparse.Namespace) -> int:
 
     now = datetime.now(timezone.utc)
     state = load_state(state_path)
+
+    # Garde « une veille par jour ». GitHub Actions ne garantit pas l'heure de
+    # déclenchement d'un cron (retards de plusieurs heures observés) : plutôt
+    # que de viser un créneau horaire, on laisse chaque créneau tenter sa
+    # chance et c'est l'écart depuis la dernière veille qui tranche.
+    skipped = _too_soon(state, config, now)
+    if skipped is not None and not (args.force or args.since_hours):
+        log.info(
+            "Veille déjà effectuée il y a %.1f h (minimum %d h) — rien à faire. "
+            "Utiliser --force pour passer outre.",
+            skipped[0],
+            skipped[1],
+        )
+        return 0
+
     if args.since_hours:
         since = now - timedelta(hours=args.since_hours)
     else:
@@ -229,6 +305,17 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         default=None,
         help="force la fenêtre de collecte (en heures) au lieu de la dernière exécution",
     )
+    parser.add_argument(
+        "--merge-state",
+        metavar="FICHIER",
+        default=None,
+        help="fusionne un sent.json dans celui du dépôt, puis quitte (usage CI)",
+    )
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        help="exécute la veille même si la précédente est récente (min_interval_hours)",
+    )
     parser.add_argument("-v", "--verbose", action="store_true", help="logs de debug")
     return parser.parse_args(argv)
 
@@ -237,6 +324,12 @@ def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     setup_logging(args.verbose)
     load_dotenv()
+
+    # Fusion d'état : opération de maintenance, aucun secret nécessaire.
+    if args.merge_state:
+        config = load_config(args.config)
+        target = Path(args.state or config["general"].get("state_file", "sent.json"))
+        return merge_state(Path(args.merge_state), target)
 
     # Vérifications avant tout traitement : on échoue vite et clairement.
     if not os.environ.get("GEMINI_API_KEY"):
