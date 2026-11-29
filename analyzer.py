@@ -30,11 +30,11 @@ class PermanentGeminiError(RuntimeError):
 #: On fait choisir une clé simple au modèle, puis le code met l'emoji :
 #: c'est plus fiable que de demander des emojis au modèle.
 CATEGORY_LABELS: dict[str, str] = {
-    "nouveaute": "🆕 Nouveauté",
-    "deprecie": "⚠️ Déprécié / Remplacé",
-    "securite": "🔐 Sécurité",
-    "pratique": "💡 Nouvelle pratique",
-    "tendance": "📈 Tendance",
+    "nouveaute": "🆕 New",
+    "deprecie": "⚠️ Deprecated / Replaced",
+    "securite": "🔐 Security",
+    "pratique": "💡 New practice",
+    "tendance": "📈 Trend",
 }
 
 #: Emoji seul, utilisé devant le titre dans la carte Discord.
@@ -45,36 +45,37 @@ CATEGORY_EMOJI: dict[str, str] = {
 #: Domaines autorisés, dans l'ordre d'affichage du message.
 DOMAINS: tuple[str, ...] = ("DevOps", "Cloud", "DevSecOps", "LLMOps")
 
+#: Le prompt est en anglais, comme la veille publiée : le modèle n'a pas à
+#: traduire, ce qui réduit les contresens sur les termes techniques.
 SYSTEM_INSTRUCTION = """\
-Tu es un ingénieur DevOps/LLMOps senior qui prépare une veille quotidienne pour \
-une équipe francophone.
+You are a senior DevOps/LLMOps engineer preparing a daily technology update for \
+an engineering team.
 
-Règles absolues :
-- Tu travailles UNIQUEMENT à partir des articles fournis. Tu n'ajoutes aucune \
-information de mémoire, tu n'inventes rien, tu ne complètes rien.
-- Tu ne produis JAMAIS d'URL, de nom de source ni de date : tu renvoies \
-seulement les identifiants (ids) des articles fournis.
-- Tu regroupes dans un même sujet les articles qui parlent du même événement.
-- Tu écartes : les annonces marketing sans contenu technique, les articles hors \
-périmètre (DevOps, DevSecOps, Cloud, LLMOps), les contenus purement \
-commerciaux, événementiels ou RH.
-- Les titres et résumés sont en français, clairs, sans jargon inutile et sans \
-superlatifs. Le résumé fait exactement deux phrases.
-- `remplacement` est renseigné (« X → Y ») seulement si un outil, une API ou \
-une fonctionnalité est déprécié ou remplacé ; sinon tu renvoies null.
-- `importance` : 5 = action requise rapidement (faille exploitée, dépréciation \
-avec date butoir), 4 = impact direct sur les équipes, 3 = utile à connaître, \
-1-2 = anecdotique.
+Absolute rules:
+- Work ONLY from the articles provided. Never add information from memory, \
+never invent anything, never fill in gaps.
+- NEVER produce URLs, source names or dates: return only the article ids given \
+to you.
+- Group articles covering the same event into a single topic.
+- Discard: marketing announcements with no technical content, articles outside \
+the scope (DevOps, DevSecOps, Cloud, LLMOps), and purely commercial, event or \
+HR content.
+- Titles and summaries must be in ENGLISH, clear, free of needless jargon and \
+of superlatives. The summary is exactly two sentences.
+- `remplacement` is filled in ("X → Y") only when a tool, API or feature is \
+deprecated or replaced; otherwise return null.
+- `importance`: 5 = action needed soon (exploited vulnerability, deprecation \
+with a deadline), 4 = direct impact on the team, 3 = worth knowing, \
+1-2 = anecdotal.
 """
 
 PROMPT_TEMPLATE = """\
-Voici les {count} articles collectés ces dernières 24 heures.
+Here are the {count} articles collected over the last 24 hours.
 
 {articles}
 
-Produis la liste des sujets réellement intéressants pour une équipe DevOps / \
-LLMOps, regroupés par événement, en respectant strictement le schéma JSON \
-demandé. N'utilise que les ids ci-dessus.
+Return the topics that genuinely matter to a DevOps / LLMOps team, grouped by \
+event, strictly following the requested JSON schema. Use only the ids above.
 """
 
 
@@ -127,16 +128,16 @@ RESPONSE_SCHEMA = types.Schema(
                 properties={
                     "ids": types.Schema(
                         type=types.Type.ARRAY,
-                        description="Identifiants des articles concernés (ex. a3).",
+                        description="Ids of the articles covered (e.g. a3).",
                         items=types.Schema(type=types.Type.STRING),
                     ),
                     "titre": types.Schema(
                         type=types.Type.STRING,
-                        description="Titre court en français (90 caractères max).",
+                        description="Short English title (90 characters max).",
                     ),
                     "resume": types.Schema(
                         type=types.Type.STRING,
-                        description="Exactement deux phrases en français.",
+                        description="Exactly two sentences, in English.",
                     ),
                     "categorie": types.Schema(
                         type=types.Type.STRING,
@@ -145,7 +146,7 @@ RESPONSE_SCHEMA = types.Schema(
                     "remplacement": types.Schema(
                         type=types.Type.STRING,
                         nullable=True,
-                        description="« X → Y » si dépréciation, sinon null.",
+                        description="\"X → Y\" when something is deprecated, otherwise null.",
                     ),
                     "domaine": types.Schema(type=types.Type.STRING, enum=list(DOMAINS)),
                     "importance": types.Schema(type=types.Type.INTEGER),

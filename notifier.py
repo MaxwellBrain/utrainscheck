@@ -52,21 +52,32 @@ MAX_EMBED_FOOTER = 2048
 MAX_MESSAGE_CHARS = 6000
 MAX_CONTENT = 2000
 
-_WEEKDAYS = ("lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche")
-_MONTHS = (
-    "janvier",
-    "février",
-    "mars",
-    "avril",
-    "mai",
-    "juin",
-    "juillet",
-    "août",
-    "septembre",
-    "octobre",
-    "novembre",
-    "décembre",
+#: Noms anglais, écrits à la main : `strftime` dépend de la locale du système,
+#: qui n'est pas la même en local et sur le runner GitHub.
+_WEEKDAYS = (
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+    "Sunday",
 )
+_MONTHS = (
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+)
+_MONTHS_SHORT = tuple(month[:3] for month in _MONTHS)
 
 BOT_NAME = "Utrains Pulse"
 
@@ -97,17 +108,18 @@ def get_timezone(name: str) -> timezone | ZoneInfo:
         return timezone.utc
 
 
-def french_long_date(moment: datetime) -> str:
-    """« jeudi 27 novembre 2026 »."""
+def long_date(moment: datetime) -> str:
+    """« Thursday, 27 November 2026 »."""
     return (
-        f"{_WEEKDAYS[moment.weekday()]} {moment.day} "
+        f"{_WEEKDAYS[moment.weekday()]}, {moment.day} "
         f"{_MONTHS[moment.month - 1]} {moment.year}"
     )
 
 
 def short_date(moment: datetime, tz: Any) -> str:
-    """« 26/11/2026 » dans le fuseau configuré."""
-    return moment.astimezone(tz).strftime("%d/%m/%Y")
+    """« 26 Nov 2026 » dans le fuseau configuré (sans ambiguïté jour/mois)."""
+    local = moment.astimezone(tz)
+    return f"{local.day} {_MONTHS_SHORT[local.month - 1]} {local.year}"
 
 
 def _esc(text: str) -> str:
@@ -133,20 +145,20 @@ def _topic_field(topic: Topic, tz: Any) -> dict[str, str]:
 
     lines = [_esc(topic.resume)]
     if topic.remplacement:
-        lines.append(f"**Remplacement :** {_esc(topic.remplacement)}")
+        lines.append(f"**Replaces:** {_esc(topic.remplacement)}")
     for article in topic.articles:
         lines.append(
             f"🔗 {_esc(article.source)} — {short_date(article.published, tz)} · "
-            f"[Lire l'article]({_safe_link(article.url)})"
+            f"[Read article]({_safe_link(article.url)})"
         )
     return {"name": name, "value": _trim("\n".join(lines), MAX_FIELD_VALUE)}
 
 
 def _footer_text(stats: RunStats) -> str:
     """Pied de message : volumétrie et sources en panne."""
-    text = f"{stats.articles_analyzed} articles analysés depuis {stats.sources_ok} sources"
+    text = f"{stats.articles_analyzed} articles from {stats.sources_ok} sources"
     if stats.failed_sources:
-        text += "\n⚠️ Sources indisponibles : " + ", ".join(stats.failed_sources)
+        text += "\n⚠️ Unavailable sources: " + ", ".join(stats.failed_sources)
     return _trim(text, MAX_EMBED_FOOTER)
 
 
@@ -188,12 +200,12 @@ def _topic_message(
 
     lines = [_esc(topic.resume)]
     if topic.remplacement:
-        lines.append(f"**Remplacement :** {_esc(topic.remplacement)}")
+        lines.append(f"**Replaces:** {_esc(topic.remplacement)}")
     lines.append("")
     for article in topic.articles:
         lines.append(
             f"🔗 **{_esc(article.source)}** — {short_date(article.published, tz)} · "
-            f"[Lire l'article]({_safe_link(article.url)})"
+            f"[Read article]({_safe_link(article.url)})"
         )
 
     embed: dict[str, Any] = {
@@ -235,13 +247,13 @@ def build_payloads(
 
     tz = get_timezone(str(general.get("timezone", "UTC")))
     moment = (now or datetime.now(timezone.utc)).astimezone(tz)
-    header = f"📡 **{username}** — Veille du {french_long_date(moment)}"
+    header = f"📡 **{username}** — Daily update, {long_date(moment)}"
     footer = {"text": _footer_text(stats)}
     timestamp = (now or datetime.now(timezone.utc)).astimezone(timezone.utc).isoformat()
 
     if not topics:
         embed = {
-            "title": "Rien de majeur aujourd'hui ✅",
+            "title": "Nothing major today ✅",
             "color": 0x9E9E9E,
             "footer": footer,
             "timestamp": timestamp,
@@ -260,13 +272,13 @@ def build_payloads(
         image_style = str(discord_config.get("image_style", "large"))
         payloads = []
         if discord_config.get("send_header", True):
-            sujets = f"{len(ordered)} sujet" + ("s" if len(ordered) > 1 else "")
+            topics_label = f"{len(ordered)} topic" + ("s" if len(ordered) > 1 else "")
             content = (
-                f"{header}\n*{sujets} · {stats.articles_analyzed} articles analysés "
-                f"depuis {stats.sources_ok} sources*"
+                f"{header}\n*{topics_label} · {stats.articles_analyzed} articles from "
+                f"{stats.sources_ok} sources*"
             )
             if stats.failed_sources:
-                content += "\n⚠️ Sources indisponibles : " + ", ".join(stats.failed_sources)
+                content += "\n⚠️ Unavailable sources: " + ", ".join(stats.failed_sources)
             payloads.append(_message(content, [], username))
         payloads += [_topic_message(topic, tz, username, image_style) for topic in ordered]
         if not discord_config.get("send_header", True):
@@ -436,7 +448,7 @@ def send_error(webhook_url: str, message: str, timeout: int = 15) -> None:
     """Envoie un message d'erreur court (deux essais maximum)."""
     payload = {
         "username": BOT_NAME,
-        "content": _trim(f"🔴 **{BOT_NAME}** — échec de la veille\n```{message}```", MAX_CONTENT),
+        "content": _trim(f"🔴 **{BOT_NAME}** — daily update failed\n```{message}```", MAX_CONTENT),
         "allowed_mentions": {"parse": []},
     }
     try:

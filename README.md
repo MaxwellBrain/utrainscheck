@@ -100,41 +100,48 @@ Les seuils se règlent dans `general` : `max_topics`, `min_importance`,
 
 ## Format du message
 
-**Un message Discord par sujet**, façon fil d'actualité illustré : s'il y a de
-l'actualité sur Terraform, Ansible, Docker et AWS, cela fait quatre messages
+**Les actualites sont publiees en anglais** (titres et resumes produits par
+Gemini, libelles et dates du message). Le code, les commentaires et ce README
+restent en francais.
+
+**Un message Discord par sujet**, facon fil d'actualite illustre : s'il y a de
+l'actualite sur Terraform, Ansible, Docker et AWS, cela fait quatre messages
 distincts, pas un seul bloc.
 
 Chaque message est un embed :
 
 ```
-☸️ DevOps                                  ← domaine (couleur de la barre)
-🆕 Kubernetes 1.35 est disponible          ← titre cliquable vers l'article
-Résumé en deux phrases.
+DevOps                                     <- domaine (couleur de la barre)
+New Kubernetes 1.35 release is available   <- titre cliquable vers l'article
+Two-sentence summary.
 
-🔗 Kubernetes Blog — 26/11/2026 · Lire l'article
-🔗 CNCF Blog — 26/11/2026 · Lire l'article
+Kubernetes Blog - 26 Nov 2026 - Read article
+CNCF Blog - 26 Nov 2026 - Read article
 [ photo de l'article ]
-Kubernetes Blog · importance 5/5
+Kubernetes Blog - importance 5/5
 ```
 
-Un message d'en-tête ouvre la série :
-`📡 Utrains Pulse — Veille du jeudi 27 novembre 2026 · 8 sujets · 23 articles
-analysés depuis 23 sources`.
+Un message d'en-tete ouvre la serie :
+`Utrains Pulse - Daily update, Thursday, 27 November 2026 - 8 topics - 23
+articles from 23 sources`.
 
-* 8 à 10 sujets maximum, importance ≥ 3, triés par domaine (DevOps, Cloud, DevSecOps, LLMOps) puis par importance, avec au moins un sujet LLMOps si l'actualité en propose.
-* **Illustration** : image fournie par le flux, sinon balise Open Graph de la page de l'article. Chaque image est vérifiée (HTTP 200 et type `image/*`) avant envoi ; sans image valide, le message s'affiche simplement sans photo.
-* Catégories : `🆕 Nouveauté`, `⚠️ Déprécié / Remplacé`, `🔐 Sécurité`, `💡 Nouvelle pratique`, `📈 Tendance`. Pour la fiabilité, Gemini renvoie une clé courte (`nouveaute`, `deprecie`, `securite`, `pratique`, `tendance`) et le code ajoute l'emoji.
-* En cas de dépréciation, une ligne `Remplacement : X → Y` est ajoutée.
-* Aucune actu importante → `Rien de majeur aujourd'hui ✅`.
+* 8 a 10 sujets maximum, importance >= 3, tries par domaine (DevOps, Cloud, DevSecOps, LLMOps) puis par importance, avec au moins un sujet LLMOps si l'actualite en propose.
+* **Illustration** : image fournie par le flux, sinon balise Open Graph de la page de l'article. Chaque image est verifiee (HTTP 200 et type `image/*`) avant envoi ; sans image valide, le message s'affiche simplement sans photo.
+* Categories : `New`, `Deprecated / Replaced`, `Security`, `New practice`, `Trend`. Pour la fiabilite, Gemini renvoie une cle courte (`nouveaute`, `deprecie`, `securite`, `pratique`, `tendance`) et le code ajoute l'emoji et le libelle.
+* En cas de depreciation, une ligne `Replaces: X -> Y` est ajoutee.
+* Aucune actu importante -> `Nothing major today`.
 
-Réglages dans la section `discord` de `config.yaml` :
+Reglages dans la section `discord` de `config.yaml` :
 
-| Clé | Effet |
+| Cle | Effet |
 | --- | --- |
-| `message_per_topic` | `true` (défaut) : un message par sujet. `false` : un seul message groupé par domaine, découpé si trop long. |
-| `send_header` | message d'en-tête avec la date et la volumétrie |
+| `message_per_topic` | `true` (defaut) : un message par sujet. `false` : un seul message groupe par domaine, decoupe si trop long. |
+| `send_header` | message d'en-tete avec la date et la volumetrie |
 | `image_style` | `large` (photo sous le texte), `thumbnail` (vignette), `none` |
-| `username` | nom affiché comme auteur des messages |
+| `username` | nom affiche comme auteur des messages |
+
+Pour revenir au francais : les consignes de langue sont dans
+`analyzer.SYSTEM_INSTRUCTION` et les libelles dans `notifier.py`.
 
 ## Fiabilité
 

@@ -110,8 +110,8 @@ jobs:
           python - <<'PY' > payload.json
           import json, os
           print(json.dumps({
-              "content": "🔴 **Utrains Pulse** — le job GitHub Actions a échoué.\n"
-                         f"Logs : {os.environ['RUN_URL']}"
+              "content": "🔴 **Utrains Pulse** — the GitHub Actions job failed.\n"
+                         f"Logs: {os.environ['RUN_URL']}"
           }, ensure_ascii=False))
           PY
           curl -sS -X POST -H 'Content-Type: application/json' -d @payload.json "$WEBHOOK" > /dev/null
