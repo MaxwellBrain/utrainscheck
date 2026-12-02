@@ -154,20 +154,27 @@ Pour revenir au francais : les consignes de langue sont dans
 
 ## Horaire
 
-Le workflow vise **8h00 à Chicago**, mais GitHub Actions ne planifie qu'en UTC
-et ne garantit pas l'heure : sur les runners partagés, un cron peut partir avec
-plusieurs heures de retard. Le bot ne se fie donc pas à l'heure.
+Le workflow vise **8h00 a Chicago**, mais GitHub Actions ne planifie qu'en UTC
+et ne garantit pas l'heure : sur ce depot, des retards de 8 a 14 heures et des
+journees entieres sans declenchement ont ete observes. Le bot ne se fie donc
+pas au creneau cron.
 
-* Quatre créneaux sont déclarés (13h, 14h, 16h et 19h UTC) autour de 8h00 locales.
-* Le **premier créneau réellement exécuté** fait la veille.
-* Les suivants s'arrêtent en quelques secondes grâce à `general.min_interval_hours`
-  (12 h par défaut) : la date de la dernière veille est lue dans `sent.json`.
-* Un déclenchement manuel passe outre cette garde (`--force`, automatique sur
+* Un creneau est declare **toutes les deux heures** (`0 */2 * * *`).
+* A chaque creneau, `main.py` applique deux regles, a l'heure locale :
+  * une seule veille par **journee locale** (`one_per_local_day`) ;
+  * jamais avant `earliest_hour_local` (8h00 par defaut).
+* Le **premier creneau execute apres 8h00 locales** publie ; les autres
+  s'arretent en une vingtaine de secondes, gratuites sur un depot public.
+* Un declenchement manuel passe outre (`--force`, automatique sur
   `workflow_dispatch`).
 
-Conséquence : **exactement une veille par jour**, à l'heure où GitHub accepte de
-la lancer. Si l'heure d'envoi doit être garantie, il faut un ordonnanceur
-externe qui appelle l'API `workflow_dispatch`, ou une machine à soi avec cron.
+Consequence : **une veille par jour**, entre 8h00 locales et la fin de la
+journee, sans jamais tomber au milieu de la nuit ni sauter un jour parce que
+GitHub a pris du retard.
 
-> GitHub désactive les workflows planifiés après 60 jours sans activité sur le
-> dépôt ; il suffit de les réactiver depuis l'onglet **Actions**.
+Si l'heure d'envoi doit etre garantie a la minute, il faut un ordonnanceur
+externe qui appelle l'API `workflow_dispatch` (un service de cron gratuit et un
+jeton GitHub suffisent), ou une machine a soi avec cron.
+
+> GitHub desactive les workflows planifies apres 60 jours sans activite sur le
+> depot ; il suffit de les reactiver depuis l'onglet **Actions**.

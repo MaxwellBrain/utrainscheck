@@ -10,11 +10,15 @@ general:
   lookback_hours: 24
   # Garde-fou : on ne remonte jamais plus loin, même après plusieurs échecs.
   max_lookback_hours: 72
-  # Écart minimal entre deux veilles (heures). GitHub Actions ne garantit pas
-  # l'heure d'un cron : plusieurs créneaux sont déclarés, le premier qui
-  # s'exécute fait la veille et les suivants s'arrêtent grâce à ce seuil.
-  # 0 désactive la garde. --force passe outre.
-  min_interval_hours: 12
+  # Quand publier. GitHub Actions ne respecte pas l'heure des crons (retards
+  # de 8 à 14 h observés) : le workflow déclare un créneau toutes les deux
+  # heures et ces deux règles décident, à l'heure locale du fuseau ci-dessus.
+  #   - une seule veille par journée locale
+  #   - jamais avant earliest_hour_local
+  # Le premier créneau exécuté après cette heure publie, les autres ne font
+  # rien. --force passe outre (déclenchement manuel).
+  one_per_local_day: true
+  earliest_hour_local: 8
   # Nombre de sujets publiés au maximum.
   max_topics: 10
   # Importance minimale (1 à 5) pour qu'un sujet soit publié.
@@ -51,8 +55,8 @@ gemini:
     - gemini-3.8-flash # flash courant, le meilleur rapport qualité/coût ici
     - gemini-flash-latest # alias vers le dernier flash disponible
     - gemini-3-flash-preview
-    - gemini-2.5-flash-lite
     - gemini-flash-lite-latest
+    - gemini-3.5-flash-lite
     - gemini-pro-latest # dernier recours : plus lent et plus cher
   temperature: 0.2
   # Nombre de séries complètes sur la liste de modèles, avec pause entre deux.

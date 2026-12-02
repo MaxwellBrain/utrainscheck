@@ -2,15 +2,14 @@ name: Utrains Pulse
 
 on:
   schedule:
-    # GitHub Actions ne planifie qu'en UTC et ne garantit PAS l'heure exacte :
-    # sur les runners partagés, un cron peut partir avec plusieurs heures de
-    # retard. On vise donc 8h00 America/Chicago (13h00 UTC en été, 14h00 UTC
-    # en hiver) avec plusieurs créneaux : le premier réellement exécuté fait la
-    # veille, les suivants s'arrêtent d'eux-mêmes grâce à general.min_interval_hours.
-    - cron: '0 13 * * *'
-    - cron: '0 14 * * *'
-    - cron: '0 16 * * *'
-    - cron: '0 19 * * *'
+    # GitHub Actions ne planifie qu'en UTC et ne garantit PAS l'heure : sur les
+    # runners partagés, des retards de 8 à 14 h et des journées entières sans
+    # déclenchement ont été observés sur ce dépôt. On déclare donc un créneau
+    # toutes les deux heures ; c'est main.py qui décide s'il publie, selon
+    # l'heure locale et la date de la dernière veille (voir config.yaml,
+    # earliest_hour_local et one_per_local_day). Un créneau qui ne publie pas
+    # coûte une vingtaine de secondes, gratuites sur un dépôt public.
+    - cron: '0 */2 * * *'
   workflow_dispatch:
     inputs:
       since_hours:

@@ -116,26 +116,47 @@ def save_state(
     )
 
 
-def _too_soon(
+def should_skip(
     state: dict[str, Any], config: dict[str, Any], now: datetime
-) -> tuple[float, int] | None:
-    """Renvoie (heures écoulées, minimum requis) si la veille est trop récente.
+) -> str | None:
+    """Dit s'il faut s'abstenir, et pourquoi. None = on y va.
 
-    Sert de garde-fou quand plusieurs créneaux cron visent la même journée :
-    le premier qui s'exécute fait la veille, les suivants s'arrêtent ici.
+    GitHub Actions ne respecte pas l'heure des crons (retards de 8 à 14 heures
+    observés, journées entières sautées). Plutôt que de viser un créneau, on
+    déclare beaucoup de créneaux et on tranche ici, sur deux règles simples :
+
+    1. une seule veille par journée locale ;
+    2. pas avant `earliest_hour_local` (personne ne lit une veille à 3h du matin).
+
+    Le premier créneau réellement exécuté après cette heure fait la veille,
+    même avec plusieurs heures de retard, et les suivants ne font rien.
     """
-    minimum = int(config["general"].get("min_interval_hours", 12))
+    general = config["general"]
+    tz = notifier.get_timezone(str(general.get("timezone", "UTC")))
+    local_now = now.astimezone(tz)
+
     last_run = state.get("last_run")
-    if minimum <= 0 or not last_run:
-        return None
-    try:
-        parsed = datetime.fromisoformat(str(last_run))
-    except ValueError:
-        return None
-    if parsed.tzinfo is None:
-        parsed = parsed.replace(tzinfo=timezone.utc)
-    elapsed = (now - parsed).total_seconds() / 3600
-    return (elapsed, minimum) if 0 <= elapsed < minimum else None
+    if general.get("one_per_local_day", True) and last_run:
+        try:
+            parsed = datetime.fromisoformat(str(last_run))
+        except ValueError:
+            parsed = None
+        if parsed is not None:
+            if parsed.tzinfo is None:
+                parsed = parsed.replace(tzinfo=timezone.utc)
+            if parsed.astimezone(tz).date() == local_now.date():
+                return (
+                    f"veille déjà publiée aujourd'hui "
+                    f"({parsed.astimezone(tz):%H:%M} heure locale)"
+                )
+
+    earliest = int(general.get("earliest_hour_local", 8))
+    if 0 < earliest <= 23 and local_now.hour < earliest:
+        return (
+            f"il est {local_now:%H:%M} heure locale, la veille ne part pas "
+            f"avant {earliest}h00"
+        )
+    return None
 
 
 def merge_state(source: Path, target: Path) -> int:
@@ -211,14 +232,9 @@ def run(args: argparse.Namespace) -> int:
     # déclenchement d'un cron (retards de plusieurs heures observés) : plutôt
     # que de viser un créneau horaire, on laisse chaque créneau tenter sa
     # chance et c'est l'écart depuis la dernière veille qui tranche.
-    skipped = _too_soon(state, config, now)
-    if skipped is not None and not (args.force or args.since_hours):
-        log.info(
-            "Veille déjà effectuée il y a %.1f h (minimum %d h) — rien à faire. "
-            "Utiliser --force pour passer outre.",
-            skipped[0],
-            skipped[1],
-        )
+    reason = should_skip(state, config, now)
+    if reason is not None and not (args.force or args.since_hours):
+        log.info("Rien à faire : %s. (--force pour passer outre.)", reason)
         return 0
 
     if args.since_hours:
