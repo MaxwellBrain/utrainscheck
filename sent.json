@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-05T21:41:31.147147+00:00",
+  "last_run": "2026-12-06T21:36:36.404984+00:00",
   "urls": {
     "https://about.gitlab.com/blog/deploy-ai-gateway-duo-agent-platform": "2026-12-04",
     "https://about.gitlab.com/blog/gemini-4-neon-on-gitlab": "2026-11-29",
@@ -152,6 +152,7 @@
     "https://github.com/opentofu/opentofu/releases/tag/v1.13.11": "2026-12-01",
     "https://github.com/vllm-project/vllm/releases/tag/v0.35.0rc0": "2026-12-02",
     "https://github.com/vllm-project/vllm/releases/tag/v0.35.0rc1": "2026-12-04",
+    "https://github.com/vllm-project/vllm/releases/tag/v0.35.0rc2": "2026-12-06",
     "https://huggingface.co/blog/inkling-2-mini-inference-hillclimb": "2026-11-29",
     "https://huggingface.co/blog/nvidia/building-on-nemotron-35-parse-open-data-fine-tunin": "2026-11-27",
     "https://kubernetes.io/blog/2026/12/01/using-psi-to-diagnose-kubernetes-resource-contention": "2026-12-02",
