@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-06T21:36:36.404984+00:00",
+  "last_run": "2026-12-07T14:34:12.058959+00:00",
   "urls": {
     "https://about.gitlab.com/blog/deploy-ai-gateway-duo-agent-platform": "2026-12-04",
     "https://about.gitlab.com/blog/gemini-4-neon-on-gitlab": "2026-11-29",
@@ -132,6 +132,7 @@
     "https://github.com/langchain-ai/langchain/releases/tag/langchain-core%3D%3D1.8.5": "2026-11-27",
     "https://github.com/langchain-ai/langchain/releases/tag/langchain-core%3D%3D1.9.0": "2026-12-04",
     "https://github.com/langchain-ai/langchain/releases/tag/langchain-core%3D%3D1.9.1": "2026-12-05",
+    "https://github.com/langchain-ai/langchain/releases/tag/langchain-core%3D%3D1.9.2": "2026-12-07",
     "https://github.com/langchain-ai/langchain/releases/tag/langchain-openai%3D%3D1.8.6": "2026-12-04",
     "https://github.com/langchain-ai/langchain/releases/tag/langchain-openai%3D%3D1.8.7": "2026-12-05",
     "https://github.com/langchain-ai/langgraph/releases/tag/1.2.25": "2026-12-02",
@@ -171,6 +172,7 @@
     "https://www.cncf.io/blog/2026/12/02/lessons-from-production-scaling-opentelemetry-and-measuring-ebpf-overhead": "2026-12-03",
     "https://www.cncf.io/blog/2026/12/03/leaving-vsphere-behind-rebuilding-a-2500-vm-test-lab-on-kubevirt-with-kubevirtbmc": "2026-12-03",
     "https://www.cncf.io/blog/2026/12/04/cri-o-ended-support-for-container-level-restore": "2026-12-04",
+    "https://www.cncf.io/blog/2026/12/07/choosing-a-vendor-neutral-ai-coding-harness": "2026-12-07",
     "https://www.docker.com/blog/announcing-docker-vmm-ga": "2026-12-02",
     "https://www.docker.com/blog/docker-and-the-move-to-post-quantum-cryptography": "2026-12-04",
     "https://www.docker.com/blog/prove-your-ai-agent-guardrails-work": "2026-11-27",
@@ -181,6 +183,7 @@
     "https://www.langchain.com/blog/evaluating-openwiki-with-wikibench": "2026-12-03",
     "https://www.langchain.com/blog/fine-tuning-an-open-model-on-our-docs-agents-traces": "2026-12-03",
     "https://www.langchain.com/blog/goal-oriented-agent-improvement-langsmith-engine": "2026-12-04",
-    "https://www.langchain.com/blog/the-agent-lake": "2026-11-27"
+    "https://www.langchain.com/blog/the-agent-lake": "2026-11-27",
+    "https://www.langchain.com/blog/unreasonable-effectiveness-of-ticketing-systems-for-agents": "2026-12-07"
   }
 }
