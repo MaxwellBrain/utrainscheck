@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-11T00:59:45.201074+00:00",
+  "last_run": "2026-12-11T17:31:07.415167+00:00",
   "urls": {
     "https://about.gitlab.com/blog/deploy-ai-gateway-duo-agent-platform": "2026-12-04",
     "https://about.gitlab.com/blog/gemini-4-neon-on-gitlab": "2026-11-29",
@@ -193,6 +193,7 @@
     "https://github.com/langchain-ai/langchain/releases/tag/langchain-core%3D%3D1.9.2": "2026-12-07",
     "https://github.com/langchain-ai/langchain/releases/tag/langchain-core%3D%3D1.9.3": "2026-12-11",
     "https://github.com/langchain-ai/langchain/releases/tag/langchain-core%3D%3D1.9.4": "2026-12-11",
+    "https://github.com/langchain-ai/langchain/releases/tag/langchain-mistralai%3D%3D1.2.1": "2026-12-11",
     "https://github.com/langchain-ai/langchain/releases/tag/langchain-openai%3D%3D1.8.6": "2026-12-04",
     "https://github.com/langchain-ai/langchain/releases/tag/langchain-openai%3D%3D1.8.7": "2026-12-05",
     "https://github.com/langchain-ai/langchain/releases/tag/langchain-openai%3D%3D1.8.8": "2026-12-08",
@@ -209,6 +210,7 @@
     "https://github.com/langchain-ai/langgraph/releases/tag/sdk%3D%3D0.4.15": "2026-12-11",
     "https://github.com/langchain-ai/langgraph/releases/tag/sdk%3D%3D0.4.16": "2026-12-11",
     "https://github.com/mlflow/mlflow/releases/tag/model-catalog%2Flatest": "2026-11-27",
+    "https://github.com/mlflow/mlflow/releases/tag/v3.12.1": "2026-12-11",
     "https://github.com/mlflow/mlflow/releases/tag/v3.18.1": "2026-12-09",
     "https://github.com/mlflow/mlflow/releases/tag/v3.8.2": "2026-12-11",
     "https://github.com/ollama/ollama/releases/tag/v0.40.19": "2026-11-29",
@@ -220,6 +222,7 @@
     "https://github.com/ollama/ollama/releases/tag/v0.40.20-rc3": "2026-12-04",
     "https://github.com/ollama/ollama/releases/tag/v0.40.21": "2026-12-04",
     "https://github.com/ollama/ollama/releases/tag/v0.40.21-rc0": "2026-12-04",
+    "https://github.com/ollama/ollama/releases/tag/v0.40.22": "2026-12-11",
     "https://github.com/ollama/ollama/releases/tag/v0.40.22-rc0": "2026-12-05",
     "https://github.com/ollama/ollama/releases/tag/v0.40.22-rc1": "2026-12-08",
     "https://github.com/ollama/ollama/releases/tag/v0.40.22-rc2": "2026-12-11",
@@ -273,6 +276,7 @@
     "https://www.cncf.io/blog/2026/12/08/is-your-language-runtime-part-of-the-app-or-part-of-the-platform": "2026-12-08",
     "https://www.cncf.io/blog/2026/12/09/zero-trust-telemetry-stopping-ai-powered-poisoning-attacks-on-observability-pipelines": "2026-12-11",
     "https://www.cncf.io/blog/2026/12/10/more-than-fake-nodes-who-uses-kwok-and-how": "2026-12-11",
+    "https://www.cncf.io/blog/2026/12/11/how-to-trace-multi-stage-ai-agent-workflows-with-opentelemetry": "2026-12-11",
     "https://www.docker.com/blog/announcing-docker-vmm-ga": "2026-12-02",
     "https://www.docker.com/blog/docker-and-the-move-to-post-quantum-cryptography": "2026-12-04",
     "https://www.docker.com/blog/docker-sandboxes-aider": "2026-12-08",
