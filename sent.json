@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-19T18:00:31.337971+00:00",
+  "last_run": "2026-12-20T15:30:25.583363+00:00",
   "urls": {
     "https://about.gitlab.com/blog/ai-generated-code-safe-to-ship": "2026-12-15",
     "https://about.gitlab.com/blog/deploy-ai-gateway-duo-agent-platform": "2026-12-04",
@@ -359,6 +359,7 @@
     "https://github.com/ollama/ollama/releases/tag/v0.40.24-rc0": "2026-12-18",
     "https://github.com/ollama/ollama/releases/tag/v0.40.24-rc1": "2026-12-18",
     "https://github.com/ollama/ollama/releases/tag/v0.40.24-rc2": "2026-12-18",
+    "https://github.com/ollama/ollama/releases/tag/v0.40.25": "2026-12-20",
     "https://github.com/ollama/ollama/releases/tag/v0.40.25-rc0": "2026-12-19",
     "https://github.com/opentofu/opentofu/releases/tag/v1.12.13": "2026-12-01",
     "https://github.com/opentofu/opentofu/releases/tag/v1.12.14": "2026-12-17",
