@@ -5,7 +5,7 @@ Chaque jour à **8h00 (America/Chicago)**, GitHub Actions lance un script Python
 
 1. collecte les actualités des dernières 24 h depuis des **flux officiels** (RSS/Atom),
 2. les fait trier, regrouper et résumer en français par l'**API Gemini**,
-3. publie un message par sujet dans un **salon Discord** via un webhook, illustré quand une image est disponible.
+3. publie un message par sujet dans un **salon Discord** et dans un **espace Google Chat**, via webhooks, illustré quand une image est disponible.
 
 Pas d'interface web, pas de base de données.
 
@@ -23,6 +23,7 @@ main.py                         orchestration, état (sent.json), CLI
 collector.py                    collecte des flux, nettoyage, vérification des URL
 analyzer.py                     appel Gemini (JSON strict) + sélection des sujets
 notifier.py                     construction et envoi des messages Discord
+gchat.py                        construction et envoi des messages Google Chat
 config.yaml                     sources, mots-clés, seuils (modifiable sans toucher au code)
 requirements.txt
 .env.example
@@ -50,19 +51,37 @@ Il faut être administrateur du serveur, ou avoir la permission **Gérer les web
 > Cette URL est un secret : elle suffit à poster dans le salon. Si elle fuite,
 > supprime le webhook et recrée-en un.
 
-### 2. Obtenir la clé Gemini
+### 2. Créer le webhook Google Chat
+
+> Les webhooks entrants demandent un compte **Google Workspace**. Avec un
+> compte personnel `@gmail.com`, l'option n'apparaît pas : laisse
+> `destinations.google_chat.enabled: false` dans `config.yaml`.
+
+1. Ouvrir [chat.google.com](https://chat.google.com) sur un ordinateur.
+2. Aller dans **l'espace** qui recevra la veille (un espace, pas un message privé).
+3. Cliquer sur le nom de l'espace → **Applications et intégrations** → **Webhooks**.
+4. **Ajouter un webhook**, le nommer `Utrains Pulse`, **Enregistrer**, puis copier l'URL.
+
+Elle ressemble à :
+`https://chat.googleapis.com/v1/spaces/AAAA.../messages?key=...&token=...`
+
+Si le bouton est grisé, l'administrateur Workspace doit autoriser les webhooks :
+**Console d'administration → Applications → Google Workspace → Google Chat**.
+
+### 3. Obtenir la clé Gemini
 
 1. Aller sur [Google AI Studio](https://aistudio.google.com/apikey).
 2. **Create API key**, puis copier la clé (`AIza…`).
 
-### 3. Ajouter les secrets GitHub
+### 4. Ajouter les secrets GitHub
 
 Dépôt → **Settings** → **Secrets and variables** → **Actions** → **New repository secret** :
 
 | Secret | Obligatoire | Valeur |
 | --- | --- | --- |
 | `GEMINI_API_KEY` | oui | la clé Google AI Studio |
-| `DISCORD_WEBHOOK_URL` | oui | l'URL du webhook Discord |
+| `DISCORD_WEBHOOK_URL` | si Discord activé | l'URL du webhook Discord |
+| `GOOGLE_CHAT_WEBHOOK_URL` | si Google Chat activé | l'URL du webhook de l'espace Google Chat |
 | `GEMINI_MODEL` | non | modèle essayé en premier ; sinon la liste `gemini.models` de `config.yaml` |
 
 ## Lancer un test
@@ -131,7 +150,24 @@ articles from 23 sources`.
 * En cas de depreciation, une ligne `Replaces: X -> Y` est ajoutee.
 * Aucune actu importante -> `Nothing major today`.
 
-Reglages dans la section `discord` de `config.yaml` :
+### Destinations
+
+Les deux canaux reçoivent exactement le même contenu : mêmes sujets, mêmes
+sources, mêmes images. Un canal publie si `enabled: true` **et** si son secret
+est renseigné ; sinon il est ignoré avec un avertissement, sans faire échouer
+la veille. Si un envoi échoue, l'autre canal reçoit quand même la veille et
+`sent.json` est mis à jour : rien n'est renvoyé en double le lendemain.
+
+| Clé de `destinations` | Secret attendu | Format |
+| --- | --- | --- |
+| `discord` | `DISCORD_WEBHOOK_URL` | embeds, un message par sujet |
+| `google_chat` | `GOOGLE_CHAT_WEBHOOK_URL` | cartes `cardsV2`, un message par sujet |
+
+Propre à Google Chat : `thread_per_day` regroupe la veille du jour dans un seul
+fil. À n'activer que dans un espace organisé par fils de discussion, sinon
+l'API refuse le paramètre.
+
+Reglages dans la section `destinations.discord` de `config.yaml` :
 
 | Cle | Effet |
 | --- | --- |

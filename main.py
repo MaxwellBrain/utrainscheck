@@ -1,8 +1,9 @@
 """Utrains Pulse — point d'entrée.
 
-Enchaînement : collecte des flux → analyse Gemini → sélection → message
-Discord. Un seul script, pas de base de données : l'état tient dans
-sent.json (anti-doublon + date de dernière exécution).
+Enchaînement : collecte des flux → analyse Gemini → sélection → publication
+sur les destinations activées (Discord, Google Chat). Un seul script, pas de
+base de données : l'état tient dans sent.json (anti-doublon + date de
+dernière exécution).
 
 Usage :
     python main.py                 # collecte, analyse et envoie
@@ -17,10 +18,12 @@ import json
 import logging
 import os
 import sys
+from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
+import gchat
 import notifier
 from analyzer import analyze, resolve_models, select_topics
 from collector import collect, fetch_missing_images, load_config, normalize_url
@@ -216,6 +219,72 @@ def compute_since(state: dict[str, Any], config: dict[str, Any], now: datetime) 
 
 
 # ---------------------------------------------------------------------------
+# Destinations
+# ---------------------------------------------------------------------------
+
+
+@dataclass(slots=True)
+class Destination:
+    """Un canal de publication : son module et son webhook."""
+
+    name: str
+    label: str
+    module: Any
+    env_var: str
+    webhook: str = ""
+
+
+#: Canaux connus. Chacun expose build_payloads / payloads_to_text / send /
+#: send_error, ce qui permet d'en ajouter un sans toucher au reste du code.
+KNOWN_DESTINATIONS: tuple[tuple[str, str, Any, str], ...] = (
+    ("discord", "Discord", notifier, "DISCORD_WEBHOOK_URL"),
+    ("google_chat", "Google Chat", gchat, "GOOGLE_CHAT_WEBHOOK_URL"),
+)
+
+
+def _ci_warning(message: str) -> None:
+    """Annotation visible dans le résumé du run GitHub Actions."""
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        print(f"::warning::{message}", flush=True)
+
+
+def resolve_destinations(
+    config: dict[str, Any], require: bool = True
+) -> list[Destination]:
+    """Canaux activés dans config.yaml dont le webhook est présent.
+
+    `require=False` (dry-run) garde les canaux sans webhook : rien n'est
+    envoyé, on veut seulement afficher le rendu.
+    """
+    configured = config.get("destinations") or {"discord": {"enabled": True}}
+    active: list[Destination] = []
+
+    for name, label, module, env_var in KNOWN_DESTINATIONS:
+        settings = configured.get(name)
+        if settings is None or not settings.get("enabled", True):
+            continue
+        webhook = (os.environ.get(env_var) or "").strip()
+        if not webhook and require:
+            message = (
+                f"{label} est activé dans config.yaml mais {env_var} est vide "
+                "— destination ignorée"
+            )
+            log.warning("%s", message)
+            _ci_warning(message)
+            continue
+        active.append(Destination(name, label, module, env_var, webhook))
+
+    if require and not active:
+        raise RuntimeError(
+            "aucune destination utilisable : activez-en une dans config.yaml "
+            "et renseignez son secret ("
+            + ", ".join(env for _, _, _, env in KNOWN_DESTINATIONS)
+            + ")"
+        )
+    return active
+
+
+# ---------------------------------------------------------------------------
 # Exécution
 # ---------------------------------------------------------------------------
 
@@ -275,22 +344,42 @@ def run(args: argparse.Namespace) -> int:
             [article for topic in selected for article in topic.articles], config
         )
 
-    # 5) Message
+    # 5) Messages, pour chaque destination activée
     stats = notifier.RunStats(
         articles_analyzed=len(collected.articles),
         sources_ok=collected.sources_ok,
         failed_sources=tuple(collected.failed_sources),
     )
-    payloads = notifier.build_payloads(selected, stats, config, now=now)
+    destinations = resolve_destinations(config, require=not args.dry_run)
+    built = [
+        (destination, destination.module.build_payloads(selected, stats, config, now=now))
+        for destination in destinations
+    ]
 
     if args.dry_run:
-        print()
-        print(notifier.payloads_to_text(payloads))
+        for destination, payloads in built:
+            print(f"\n######## {destination.label} ########\n")
+            print(destination.module.payloads_to_text(payloads))
         log.info("--dry-run : rien n'a été envoyé, sent.json inchangé")
         return 0
 
-    webhook = os.environ["DISCORD_WEBHOOK_URL"]
-    notifier.send(webhook, payloads, config)
+    delivered, failed = [], []
+    for destination, payloads in built:
+        try:
+            destination.module.send(destination.webhook, payloads, config)
+            delivered.append(destination.label)
+        except Exception as exc:
+            # Une destination en panne ne doit pas faire perdre les autres ni
+            # rejouer la veille demain : on journalise et on continue.
+            log.error("Envoi %s en échec : %s", destination.label, exc)
+            _ci_warning(f"Envoi {destination.label} en échec : {exc}")
+            failed.append(destination.label)
+
+    if not delivered:
+        raise RuntimeError(
+            "aucune destination n'a reçu la veille (" + ", ".join(failed) + ")"
+        )
+    log.info("Veille publiée sur : %s", ", ".join(delivered))
 
     # 6) Anti-doublon : on mémorise tout ce qui a été analysé.
     save_state(
@@ -351,18 +440,25 @@ def main(argv: list[str] | None = None) -> int:
     if not os.environ.get("GEMINI_API_KEY"):
         log.error("GEMINI_API_KEY manquant (voir .env.example)")
         return 2
-    webhook = os.environ.get("DISCORD_WEBHOOK_URL")
-    if not webhook and not args.dry_run:
-        log.error("DISCORD_WEBHOOK_URL manquant (voir .env.example)")
+
+    try:
+        destinations = resolve_destinations(load_config(args.config), require=not args.dry_run)
+    except Exception as exc:
+        log.error("%s", exc)
         return 2
+    if destinations:
+        log.info("Destinations : %s", ", ".join(dest.label for dest in destinations))
 
     started = datetime.now(timezone.utc)
     try:
         code = run(args)
-    except Exception as exc:  # échec global : on prévient dans le Chat
+    except Exception as exc:  # échec global : on prévient sur chaque canal
         log.exception("Échec de la veille")
-        if webhook and not args.dry_run:
-            notifier.send_error(webhook, f"{type(exc).__name__} : {exc}")
+        if not args.dry_run:
+            for destination in destinations:
+                destination.module.send_error(
+                    destination.webhook, f"{type(exc).__name__} : {exc}"
+                )
         return 1
     duration = (datetime.now(timezone.utc) - started).total_seconds()
     log.info("Terminé en %.1fs", duration)

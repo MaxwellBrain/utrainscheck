@@ -53,6 +53,7 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          GOOGLE_CHAT_WEBHOOK_URL: ${{ secrets.GOOGLE_CHAT_WEBHOOK_URL }}
           GEMINI_MODEL: ${{ secrets.GEMINI_MODEL }}
           SINCE_HOURS: ${{ inputs.since_hours }}
           DRY_RUN: ${{ inputs.dry_run }}
@@ -99,18 +100,26 @@ jobs:
           echo "Impossible de commiter sent.json après 3 tentatives." >&2
           exit 1
 
-      - name: Signaler l'échec dans Discord
+      - name: Signaler l'échec sur les canaux configurés
         if: failure()
         env:
-          WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          DISCORD: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          GOOGLE_CHAT: ${{ secrets.GOOGLE_CHAT_WEBHOOK_URL }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          [ -n "$WEBHOOK" ] || exit 0
-          python - <<'PY' > payload.json
+          # Discord attend "content", Google Chat attend "text".
+          python - <<'PY'
           import json, os
-          print(json.dumps({
-              "content": "🔴 **Utrains Pulse** — the GitHub Actions job failed.\n"
-                         f"Logs: {os.environ['RUN_URL']}"
-          }, ensure_ascii=False))
+          run_url = os.environ["RUN_URL"]
+          message = f"🔴 Utrains Pulse — the GitHub Actions job failed.\nLogs: {run_url}"
+          open("discord.json", "w", encoding="utf-8").write(
+              json.dumps({"content": message}, ensure_ascii=False))
+          open("gchat.json", "w", encoding="utf-8").write(
+              json.dumps({"text": message}, ensure_ascii=False))
           PY
-          curl -sS -X POST -H 'Content-Type: application/json' -d @payload.json "$WEBHOOK" > /dev/null
+          if [ -n "$DISCORD" ]; then
+            curl -sS -X POST -H 'Content-Type: application/json' -d @discord.json "$DISCORD" > /dev/null
+          fi
+          if [ -n "$GOOGLE_CHAT" ]; then
+            curl -sS -X POST -H 'Content-Type: application/json' -d @gchat.json "$GOOGLE_CHAT" > /dev/null
+          fi

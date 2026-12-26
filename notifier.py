@@ -99,6 +99,12 @@ class RunStats:
 # ---------------------------------------------------------------------------
 
 
+def settings(config: dict[str, Any]) -> dict[str, Any]:
+    """Reglages Discord : destinations.discord, ou l'ancienne cle discord."""
+    destinations = config.get("destinations") or {}
+    return destinations.get("discord") or config.get("discord") or {}
+
+
 def get_timezone(name: str) -> timezone | ZoneInfo:
     """Fuseau demandé, avec repli sur UTC si la base tz est absente."""
     try:
@@ -240,7 +246,7 @@ def build_payloads(
     regroupé par domaine.
     """
     general = config["general"]
-    discord_config = config.get("discord", {})
+    discord_config = settings(config)
     username = str(discord_config.get("username", BOT_NAME))
     max_fields = min(int(discord_config.get("max_fields_per_embed", 15)), MAX_FIELDS_PER_EMBED)
     max_chars = min(int(discord_config.get("max_message_chars", 5500)), MAX_MESSAGE_CHARS)
@@ -436,7 +442,7 @@ def send(
 ) -> None:
     """Envoie les messages dans l'ordre, avec une courte pause entre chacun."""
     timeout = int(config["general"].get("http_timeout", 20))
-    attempts = int(config.get("discord", {}).get("max_attempts", 4))
+    attempts = int(settings(config).get("max_attempts", 4))
     for position, payload in enumerate(payloads, start=1):
         _post(webhook_url, payload, timeout, attempts)
         log.info("Message %d/%d envoyé", position, len(payloads))

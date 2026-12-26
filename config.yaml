@@ -65,22 +65,44 @@ gemini:
   # les reprises sont gérées par le bot, modèle par modèle.
   request_timeout_s: 90
 
-discord:
-  # Nom affiché comme auteur des messages (surcharge le nom du webhook).
-  username: Utrains Pulse
-  # true  : un message par sujet, façon fil d'actualité illustré
-  #         (Terraform, Ansible, Docker, AWS → 4 messages distincts)
-  # false : un seul message, les sujets regroupés par domaine
-  message_per_topic: true
-  # Message d'en-tête (date + volumétrie) avant les sujets.
-  send_header: true
-  # Illustration : large (photo sous le texte) | thumbnail (vignette) | none
-  image_style: large
-  # Limites Discord : 25 champs par embed, 10 embeds et 6000 caractères par
-  # message. On garde une marge, le reste part dans un message suivant.
-  max_fields_per_embed: 15
-  max_message_chars: 5500
-  max_attempts: 4
+# ---------------------------------------------------------------------------
+# Destinations. Un canal publie si enabled vaut true ET si son secret est
+# renseigné ; sinon il est ignoré avec un avertissement, sans faire échouer la
+# veille. Les deux reçoivent exactement le même contenu.
+#   Discord      -> DISCORD_WEBHOOK_URL
+#   Google Chat  -> GOOGLE_CHAT_WEBHOOK_URL
+# ---------------------------------------------------------------------------
+destinations:
+  discord:
+    enabled: true
+    # Nom affiché comme auteur des messages (surcharge le nom du webhook).
+    username: Utrains Pulse
+    # true  : un message par sujet, façon fil d'actualité illustré
+    #         (Terraform, Ansible, Docker, AWS → 4 messages distincts)
+    # false : un seul message, les sujets regroupés par domaine
+    message_per_topic: true
+    # Message d'en-tête (date + volumétrie) avant les sujets.
+    send_header: true
+    # Illustration : large (photo sous le texte) | thumbnail (vignette) | none
+    image_style: large
+    # Limites Discord : 25 champs par embed, 10 embeds et 6000 caractères par
+    # message. On garde une marge, le reste part dans un message suivant.
+    max_fields_per_embed: 15
+    max_message_chars: 5500
+    max_attempts: 4
+
+  google_chat:
+    enabled: true
+    # Message d'en-tête (date + volumétrie) avant les sujets.
+    send_header: true
+    # Illustration : large (image sous le résumé) | none
+    image_style: large
+    # Regrouper la veille du jour dans un seul fil de discussion. À n'activer
+    # que dans un espace organisé par fils, sinon l'API refuse le paramètre.
+    thread_per_day: false
+    # Limite d'une requête Google Chat (32 Ko), avec une marge.
+    max_payload_bytes: 28000
+    max_attempts: 4
 
 # Mots-clés du périmètre. Un article issu d'une source généraliste doit en
 # contenir au moins un (titre ou résumé) pour être collecté.
