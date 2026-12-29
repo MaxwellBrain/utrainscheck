@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-28T20:33:03.983937+00:00",
+  "last_run": "2026-12-29T14:25:25.643610+00:00",
   "urls": {
     "https://about.gitlab.com/blog/ai-generated-code-safe-to-ship": "2026-12-15",
     "https://about.gitlab.com/blog/deploy-ai-gateway-duo-agent-platform": "2026-12-04",
@@ -314,6 +314,7 @@
     "https://github.com/langchain-ai/langchain/releases/tag/langchain-core%3D%3D1.9.5": "2026-12-15",
     "https://github.com/langchain-ai/langchain/releases/tag/langchain-core%3D%3D1.9.6": "2026-12-21",
     "https://github.com/langchain-ai/langchain/releases/tag/langchain-core%3D%3D1.9.7": "2026-12-27",
+    "https://github.com/langchain-ai/langchain/releases/tag/langchain-core%3D%3D1.9.8": "2026-12-29",
     "https://github.com/langchain-ai/langchain/releases/tag/langchain-fireworks%3D%3D1.8.1": "2026-12-13",
     "https://github.com/langchain-ai/langchain/releases/tag/langchain-fireworks%3D%3D1.8.2": "2026-12-19",
     "https://github.com/langchain-ai/langchain/releases/tag/langchain-fireworks%3D%3D1.8.3": "2026-12-21",
@@ -338,6 +339,7 @@
     "https://github.com/langchain-ai/langgraph/releases/tag/checkpoint%3D%3D4.4.2": "2026-12-23",
     "https://github.com/langchain-ai/langgraph/releases/tag/checkpointconformance%3D%3D0.0.3": "2026-12-15",
     "https://github.com/langchain-ai/langgraph/releases/tag/checkpointpostgres%3D%3D3.3.0": "2026-12-11",
+    "https://github.com/langchain-ai/langgraph/releases/tag/checkpointpostgres%3D%3D3.3.1": "2026-12-29",
     "https://github.com/langchain-ai/langgraph/releases/tag/checkpointsqlite%3D%3D3.2.0": "2026-12-11",
     "https://github.com/langchain-ai/langgraph/releases/tag/cli%3D%3D0.4.45": "2026-12-02",
     "https://github.com/langchain-ai/langgraph/releases/tag/cli%3D%3D0.5.0": "2026-12-08",
@@ -347,6 +349,7 @@
     "https://github.com/langchain-ai/langgraph/releases/tag/sdk%3D%3D0.4.15": "2026-12-11",
     "https://github.com/langchain-ai/langgraph/releases/tag/sdk%3D%3D0.4.16": "2026-12-11",
     "https://github.com/langchain-ai/langgraph/releases/tag/sdk%3D%3D0.4.17": "2026-12-13",
+    "https://github.com/mlflow/mlflow/releases/tag/model-catalog%2Flatest": "2026-12-29",
     "https://github.com/mlflow/mlflow/releases/tag/v3.12.1": "2026-12-11",
     "https://github.com/mlflow/mlflow/releases/tag/v3.12.2": "2026-12-15",
     "https://github.com/mlflow/mlflow/releases/tag/v3.13.1": "2026-12-17",
@@ -496,6 +499,7 @@
     "https://www.cncf.io/blog/2026/12/24/how-to-build-your-own-dbaas": "2026-12-25",
     "https://www.cncf.io/blog/2026/12/25/when-opentelemetry-context-survives-a-message-broker-and-when-it-doesnt": "2026-12-25",
     "https://www.cncf.io/blog/2026/12/28/policy-as-code-for-multi-tenant-ai-inference-with-kyverno-and-the-gateway-api": "2026-12-28",
+    "https://www.cncf.io/blog/2026/12/29/running-shared-mcp-memory-for-coding-agents-on-kubernetes-stateless-replicas-lease-coordination-and-guardrails": "2026-12-29",
     "https://www.docker.com/blog/announcing-docker-vmm-ga": "2026-12-02",
     "https://www.docker.com/blog/docker-and-the-move-to-post-quantum-cryptography": "2026-12-04",
     "https://www.docker.com/blog/docker-sandboxes-aider": "2026-12-08",
@@ -523,6 +527,7 @@
     "https://www.langchain.com/blog/components-building-company-harness": "2026-12-19",
     "https://www.langchain.com/blog/connections-managed-credentials-and-per-caller-identity-for-managed-deep-agents": "2026-12-19",
     "https://www.langchain.com/blog/context-engineering-challenges-late-2026": "2026-12-19",
+    "https://www.langchain.com/blog/customer-experience-cx-agents-in-production-lessons-from-lyft-vodafone-and-latam-airlines": "2026-12-29",
     "https://www.langchain.com/blog/debugging-deep-agents-with-langsmith": "2026-12-15",
     "https://www.langchain.com/blog/december-2026-langchain-newsletter": "2026-12-13",
     "https://www.langchain.com/blog/design-agent": "2026-12-19",
@@ -559,6 +564,7 @@
     "https://www.langchain.com/blog/scientific-discovery-deep-agents-langsmith-open-weight-models": "2026-12-16",
     "https://www.langchain.com/blog/second-frontier-of-intelligence": "2026-12-13",
     "https://www.langchain.com/blog/slack-sdk-managed-deep-agents": "2026-12-19",
+    "https://www.langchain.com/blog/towards-automating-eval-engineering": "2026-12-29",
     "https://www.langchain.com/blog/unreasonable-effectiveness-of-ticketing-systems-for-agents": "2026-12-07",
     "https://www.langchain.com/blog/why-managed-agents-are-the-next-big-thing-in-agent-building": "2026-12-19"
   }
