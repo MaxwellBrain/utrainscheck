@@ -57,6 +57,7 @@ never invent anything, never fill in gaps.
 - NEVER produce URLs, source names or dates: return only the article ids given \
 to you.
 - Group articles covering the same event into a single topic.
+- Be EXHAUSTIVE. Every article that is in scope must end up in a topic. Never shortlist, never keep only the best ones, never stop at a round number: if the input holds 25 distinct in-scope events, return 25 topics. The only articles left out are the ones the discard rule below names.
 - Discard: marketing announcements with no technical content, articles outside \
 the scope (DevOps, DevSecOps, Cloud, LLMOps), and purely commercial, event or \
 HR content.
@@ -74,8 +75,10 @@ Here are the {count} articles collected over the last 24 hours.
 
 {articles}
 
-Return the topics that genuinely matter to a DevOps / LLMOps team, grouped by \
-event, strictly following the requested JSON schema. Use only the ids above.
+Return EVERY distinct in-scope topic these articles contain, grouped by event, \
+strictly following the requested JSON schema. There is no limit on the number \
+of topics: return as many as the articles justify, across all four domains \
+(DevOps, DevSecOps, Cloud, LLMOps). Use only the ids above.
 """
 
 
@@ -425,16 +428,20 @@ def analyze(
 
 
 def select_topics(topics: Sequence[Topic], config: dict[str, Any]) -> list[Topic]:
-    """Garde les sujets importants, triés, avec au moins un sujet LLMOps."""
+    """Trie les sujets et applique les seuils, s'il y en a.
+
+    `max_topics: 0` et `min_importance: 1` (les valeurs par défaut) publient
+    tout ce que Gemini a retenu : s'il y a 20 sujets, les 20 partent.
+    """
     general = config["general"]
-    min_importance = int(general.get("min_importance", 3))
-    max_topics = int(general.get("max_topics", 10))
+    min_importance = int(general.get("min_importance", 1))
+    max_topics = int(general.get("max_topics", 0))
 
     eligible = [topic for topic in topics if topic.importance >= min_importance]
     eligible.sort(key=lambda topic: (-topic.importance, -topic.published.timestamp()))
-    selected = eligible[:max_topics]
+    selected = eligible if max_topics <= 0 else eligible[:max_topics]
 
-    # Au moins un sujet LLMOps si l'actualité en propose un.
+    # Au moins un sujet LLMOps si un plafond en a écarté tous les candidats.
     if selected and not any(topic.domaine == "LLMOps" for topic in selected):
         llmops = next((topic for topic in eligible if topic.domaine == "LLMOps"), None)
         if llmops is not None:
@@ -442,10 +449,18 @@ def select_topics(topics: Sequence[Topic], config: dict[str, Any]) -> list[Topic
             selected.sort(key=lambda topic: (-topic.importance, -topic.published.timestamp()))
             log.info("Sujet LLMOps ajouté pour garantir la couverture du domaine")
 
+    if len(selected) < len(topics):
+        log.info(
+            "%d sujet(s) écarté(s) par les seuils (importance ≥ %d, plafond %s)",
+            len(topics) - len(selected),
+            min_importance,
+            max_topics if max_topics > 0 else "aucun",
+        )
+
     log.info(
-        "Sélection : %d sujets publiés (importance ≥ %d, plafond %d)",
+        "Sélection : %d sujets publiés (importance ≥ %d, plafond %s)",
         len(selected),
         min_importance,
-        max_topics,
+        max_topics if max_topics > 0 else "aucun",
     )
     return selected

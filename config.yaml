@@ -17,18 +17,23 @@ general:
   #   - jamais avant earliest_hour_local
   # Le premier créneau exécuté après cette heure publie, les autres ne font
   # rien. --force passe outre (déclenchement manuel).
+  # Publier aussi les jours sans actualité (message « Nothing major today »).
+  # false : le bot se tait ce jour-là.
+  send_when_empty: true
   one_per_local_day: true
   earliest_hour_local: 8
-  # Nombre de sujets publiés au maximum.
-  max_topics: 10
-  # Importance minimale (1 à 5) pour qu'un sujet soit publié.
-  min_importance: 3
+  # Nombre de sujets publiés au maximum. 0 = aucune limite : s'il y a 20
+  # actualités aujourd'hui, les 20 partent ; 14 demain, les 14 partent.
+  max_topics: 0
+  # Importance minimale (1 à 5) pour qu'un sujet soit publié. 1 = tout ce que
+  # Gemini a retenu est publié ; monter à 3 si le volume devient gênant.
+  min_importance: 1
   # Taille max du contenu envoyé à Gemini, par article (caractères).
   max_article_chars: 2000
   # Nombre max d'articles envoyés à Gemini (protection coût / contexte).
-  max_articles_to_analyze: 120
+  max_articles_to_analyze: 250
   # Nombre max d'articles retenus par source (évite qu'un flux noie les autres).
-  max_articles_per_source: 25
+  max_articles_per_source: 40
   # Anti-doublon : fichier d'état et durée de conservation.
   state_file: sent.json
   state_retention_days: 30

@@ -350,6 +350,18 @@ def run(args: argparse.Namespace) -> int:
         sources_ok=collected.sources_ok,
         failed_sources=tuple(collected.failed_sources),
     )
+    if not selected and not general.get("send_when_empty", True):
+        log.info("Aucun sujet et send_when_empty: false — rien n'est publié aujourd'hui")
+        if not args.dry_run:
+            save_state(
+                state_path,
+                state,
+                [normalize_url(article.url) for article in collected.articles],
+                now,
+                int(general.get("state_retention_days", 30)),
+            )
+        return 0
+
     destinations = resolve_destinations(config, require=not args.dry_run)
     built = [
         (destination, destination.module.build_payloads(selected, stats, config, now=now))

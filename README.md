@@ -144,7 +144,8 @@ Un message d'en-tete ouvre la serie :
 `Utrains Pulse - Daily update, Thursday, 27 November 2026 - 8 topics - 23
 articles from 23 sources`.
 
-* 8 a 10 sujets maximum, importance >= 3, tries par domaine (DevOps, Cloud, DevSecOps, LLMOps) puis par importance, avec au moins un sujet LLMOps si l'actualite en propose.
+* **Aucune limite de nombre** : tous les sujets retenus par Gemini sont publies. S'il y a 20 actualites aujourd'hui, 20 messages partent ; 14 demain, 14 messages. Tries par domaine (DevOps, Cloud, DevSecOps, LLMOps) puis par importance.
+* Les garde-fous restent reglables dans `general` si le volume devient genant : `max_topics` (0 = illimite) et `min_importance` (1 = tout ce que Gemini retient, 3 = seulement l'important).
 * **Illustration** : image fournie par le flux, sinon balise Open Graph de la page de l'article. Chaque image est verifiee (HTTP 200 et type `image/*`) avant envoi ; sans image valide, le message s'affiche simplement sans photo.
 * Categories : `New`, `Deprecated / Replaced`, `Security`, `New practice`, `Trend`. Pour la fiabilite, Gemini renvoie une cle courte (`nouveaute`, `deprecie`, `securite`, `pratique`, `tendance`) et le code ajoute l'emoji et le libelle.
 * En cas de depreciation, une ligne `Replaces: X -> Y` est ajoutee.
