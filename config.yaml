@@ -139,9 +139,17 @@ keywords:
     - loki
     - opentelemetry
     - observability
+    - openshift
+    - loki
+    - mimir
+    - tempo
+    - otel
     - observabilité
     - vault
     - trivy
+    - snyk
+    - sast
+    - dast
     - sonarqube
     - sbom
     - supply chain
@@ -196,6 +204,9 @@ keywords:
     - inference
     - fine-tuning
     - gpu
+    - nvidia
+    - cuda
+    - triton
     - transformers
 
 # ---------------------------------------------------------------------------
@@ -376,3 +387,151 @@ sources:
     enabled: true
     filter_keywords: false
     official_for: [mlflow]
+
+  # --- Ajouts : observabilite, securite applicative, bases vectorielles ----
+  - name: Grafana Blog
+    url: https://grafana.com/blog/index.xml
+    domain: DevOps
+    enabled: true
+    filter_keywords: true
+    official_for: [grafana, loki, mimir, tempo, pyroscope]
+
+  - name: Prometheus Blog
+    url: https://prometheus.io/blog/feed.xml
+    domain: DevOps
+    enabled: true
+    filter_keywords: false
+    official_for: [prometheus, alertmanager]
+
+  - name: OpenTelemetry Blog
+    url: https://opentelemetry.io/blog/index.xml
+    domain: DevOps
+    enabled: true
+    filter_keywords: false
+    official_for: [opentelemetry, otel]
+
+  - name: Pulumi Blog
+    url: https://www.pulumi.com/blog/rss.xml
+    domain: DevOps
+    enabled: true
+    filter_keywords: true
+    official_for: [pulumi]
+
+  - name: Azure DevOps Blog
+    url: https://devblogs.microsoft.com/devops/feed/
+    domain: DevOps
+    enabled: true
+    filter_keywords: true
+    official_for: [azure devops, azure pipelines, azure repos]
+
+  - name: Red Hat OpenShift Blog
+    url: https://www.redhat.com/en/rss/blog/channel/red-hat-openshift
+    domain: DevOps
+    enabled: true
+    filter_keywords: true
+    official_for: [openshift, red hat]
+
+  - name: GitHub Releases — helm
+    url: https://github.com/helm/helm/releases.atom
+    domain: DevOps
+    enabled: true
+    filter_keywords: false
+    official_for: [helm]
+
+  - name: GitHub Releases — containerd
+    url: https://github.com/containerd/containerd/releases.atom
+    domain: DevOps
+    enabled: true
+    filter_keywords: false
+    official_for: [containerd]
+
+  - name: GitHub Releases — prometheus
+    url: https://github.com/prometheus/prometheus/releases.atom
+    domain: DevOps
+    enabled: true
+    filter_keywords: false
+    official_for: [prometheus]
+
+  - name: GitHub Releases — grafana
+    url: https://github.com/grafana/grafana/releases.atom
+    domain: DevOps
+    enabled: true
+    filter_keywords: false
+    official_for: [grafana]
+
+  - name: AWS Security Bulletins
+    url: https://aws.amazon.com/security/security-bulletins/feed/
+    domain: DevSecOps
+    enabled: true
+    filter_keywords: false
+    official_for: [aws, cve]
+
+  - name: GitHub Blog — Security
+    url: https://github.blog/tag/security/feed/
+    domain: DevSecOps
+    enabled: true
+    filter_keywords: true
+    official_for: [github, dependabot, codeql]
+
+  - name: Sonar Blog
+    url: https://www.sonarsource.com/blog/rss.xml
+    domain: DevSecOps
+    enabled: true
+    filter_keywords: true
+    official_for: [sonarqube, sonarcloud, sonarlint, sonar]
+
+  - name: Snyk Blog
+    url: https://snyk.io/blog/feed/
+    domain: DevSecOps
+    enabled: true
+    filter_keywords: true
+    official_for: [snyk]
+
+  - name: GitHub Releases — vault
+    url: https://github.com/hashicorp/vault/releases.atom
+    domain: DevSecOps
+    enabled: true
+    filter_keywords: false
+    official_for: [vault]
+
+  - name: GitHub Releases — trivy
+    url: https://github.com/aquasecurity/trivy/releases.atom
+    domain: DevSecOps
+    enabled: true
+    filter_keywords: false
+    official_for: [trivy]
+
+  - name: Langfuse Changelog
+    url: https://langfuse.com/changelog/rss.xml
+    domain: LLMOps
+    enabled: true
+    filter_keywords: false
+    official_for: [langfuse]
+
+  - name: GitHub Releases — langfuse
+    url: https://github.com/langfuse/langfuse/releases.atom
+    domain: LLMOps
+    enabled: true
+    filter_keywords: false
+    official_for: [langfuse]
+
+  - name: GitHub Releases — weaviate
+    url: https://github.com/weaviate/weaviate/releases.atom
+    domain: LLMOps
+    enabled: true
+    filter_keywords: false
+    official_for: [weaviate]
+
+  - name: GitHub Releases — qdrant
+    url: https://github.com/qdrant/qdrant/releases.atom
+    domain: LLMOps
+    enabled: true
+    filter_keywords: false
+    official_for: [qdrant]
+
+  - name: NVIDIA Developer Blog
+    url: https://developer.nvidia.com/blog/feed/
+    domain: LLMOps
+    enabled: true
+    filter_keywords: true
+    official_for: [nvidia, cuda, triton, nim, tensorrt]

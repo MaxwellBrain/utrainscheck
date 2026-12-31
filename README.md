@@ -3,7 +3,7 @@
 Bot de veille quotidienne **DevOps / DevSecOps / Cloud / LLMOps**.
 Chaque jour à **8h00 (America/Chicago)**, GitHub Actions lance un script Python qui :
 
-1. collecte les actualités des dernières 24 h depuis des **flux officiels** (RSS/Atom),
+1. collecte les actualités des dernières 24 h depuis **44 flux officiels** (RSS/Atom),
 2. les fait trier, regrouper et résumer en français par l'**API Gemini**,
 3. publie un message par sujet dans un **salon Discord** et dans un **espace Google Chat**, via webhooks, illustré quand une image est disponible.
 
@@ -142,7 +142,7 @@ Kubernetes Blog - importance 5/5
 
 Un message d'en-tete ouvre la serie :
 `Utrains Pulse - Daily update, Thursday, 27 November 2026 - 8 topics - 23
-articles from 23 sources`.
+articles from 44 sources`.
 
 * **Aucune limite de nombre** : tous les sujets retenus par Gemini sont publies. S'il y a 20 actualites aujourd'hui, 20 messages partent ; 14 demain, 14 messages. Tries par domaine (DevOps, Cloud, DevSecOps, LLMOps) puis par importance.
 * Les garde-fous restent reglables dans `general` si le volume devient genant : `max_topics` (0 = illimite) et `min_importance` (1 = tout ce que Gemini retient, 3 = seulement l'important).
