@@ -418,7 +418,22 @@ def analyze(
             )
         )
 
-    log.info("Gemini a retenu %d sujets", len(topics))
+    # Couverture : combien d'articles ont vraiment atterri dans un sujet.
+    # C'est la réponse à « pourquoi seulement N sujets ? » : soit le modèle a
+    # regroupé plusieurs articles sur le même événement, soit il en a écarté.
+    used = {article.id for topic in topics for article in topic.articles}
+    unused = [article for article in articles if article.id not in used]
+    log.info(
+        "Gemini a retenu %d sujets à partir de %d/%d articles (%d regroupé(s), "
+        "%d écarté(s) comme hors périmètre ou sans contenu technique)",
+        len(topics),
+        len(used),
+        len(articles),
+        len(used) - len(topics) if len(used) > len(topics) else 0,
+        len(unused),
+    )
+    for article in unused:
+        log.debug("Article non repris : [%s] %s — %s", article.id, article.source, article.title)
     return topics
 
 
